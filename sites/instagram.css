@@ -1,0 +1,47 @@
+/* Calm Feed: Instagram-only styles. The card is core/cover.css. Instagram is a React app like X, so
+   every mark is a data- attribute. "Item" = a feed post (article) or a photo in a grid (a link). */
+
+/* In the moment before Calm Feed first sees a post, it stays invisible but keeps its space. */
+html[data-calm-ig-hold] article:not(article article):not([data-calm-sig]) > * {
+  visibility: hidden !important;
+}
+
+[data-calm-ig='veiled'],
+[data-calm-ig='held'] {
+  position: relative !important;
+}
+
+[data-calm-ig='veiled'] > :not(.calm-veil),
+[data-calm-ig='held'] > :not(.calm-veil) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* High: posts vanish; a grid photo leaves an empty square, so the grid keeps its shape. */
+article[data-calm-ig='hidden'] {
+  display: none !important;
+}
+
+a[data-calm-ig='hidden'] {
+  visibility: hidden !important;
+}
+
+/* Grid photos are small squares: no round icon, text on top, buttons in the middle. */
+a[data-calm-ig] > .calm-veil--cover {
+  inset: 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: default;
+}
+
+a[data-calm-ig] > .calm-veil--cover .calm-veil__thumb {
+  display: none;
+}
+
+a[data-calm-ig] > .calm-veil--cover .calm-veil__title {
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-line-clamp: 2;
+}

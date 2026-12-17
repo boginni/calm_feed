@@ -1,0 +1,21 @@
+# ---- secrets: never commit ----
+# Firebase service accounts: they belong to calm_feed_server, never here
+service-account*.json
+*-firebase-adminsdk-*.json
+# API keys and the relay's address
+.env
+*.env
+!env.example
+!example.env
+# private keys of any kind
+*.pem
+*.key
+*.p12
+
+# ---- build output ----
+dist/
+__pycache__/
+*.pyc
+
+# ---- local tools ----
+.claude/

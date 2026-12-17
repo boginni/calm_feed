@@ -1,0 +1,165 @@
+/* Calm Feed: the 'cover' card, used where a post has to keep its exact size (X, Instagram).
+   Colors come from core/veil.css. Each site's own css decides which posts are covered. */
+
+.calm-veil--cover {
+  position: absolute;
+  inset: 6px 10px;
+  z-index: 2;
+  align-items: flex-start; /* top-aligned, like the post it covers */
+  gap: 14px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--calm-bg);
+  border: 1px solid var(--calm-border);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.calm-veil--cover .calm-veil__thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--calm-btn-quiet);
+}
+
+.calm-veil--cover .calm-veil__icon {
+  font-size: 20px;
+}
+
+.calm-veil--cover .calm-veil__thumb {
+  overflow: hidden;
+}
+
+.calm-veil__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+/* The warning label is always the first line, where a post's name line would be;
+   one line, ending in "…" when it's too long. */
+.calm-veil--cover .calm-veil__label {
+  display: block;
+  order: -1;
+}
+
+.calm-veil--cover .calm-veil__chip {
+  margin-left: 4px;
+}
+
+.calm-veil--cover .calm-veil__meta {
+  align-self: stretch;
+  align-items: flex-start;
+}
+
+.calm-veil--cover .calm-veil__body {
+  align-self: stretch;
+  justify-content: flex-start;
+}
+
+.calm-veil--cover .calm-veil__body > * {
+  flex-shrink: 0; /* lines never squash into each other; the card clips instead */
+}
+
+/* Plain text post: bottom row with the buttons first, then who posted it. */
+.calm-veil__foot {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Who posted it, centered between the buttons. */
+.calm-veil__foot .calm-veil__channel {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.calm-veil__foot-gap {
+  width: 0;
+}
+
+.calm-veil__foot .calm-veil__safe {
+  padding-left: 0;
+}
+
+/* Where the post comes from: "↩ Reply to @x · 🖼 With photo". Second line, under the label. */
+.calm-veil--cover .calm-veil__ctx {
+  order: -1;
+  color: var(--calm-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calm-veil--cover {
+  container-type: size; /* lets the text adapt to the post's height */
+}
+
+.calm-veil--cover .calm-veil__title {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  -webkit-line-clamp: 3;
+}
+
+/* Short posts: the excerpt gets one line, so excerpt, author and reason always fit. */
+@container (max-height: 110px) {
+  .calm-veil--cover .calm-veil__title {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Tiny posts: no room for the excerpt at all. */
+@container (max-height: 76px) {
+  .calm-veil--cover .calm-veil__title {
+    display: none;
+  }
+}
+
+/* Its name on every card, so it's clear who put the card there. */
+.calm-veil--cover .calm-veil__label::before {
+  content: 'Calm Feed · ';
+  color: var(--calm-btn);
+  font-weight: 600;
+}
+
+.calm-veil--cover .calm-veil__actions {
+  margin: 0;
+  gap: 16px;
+}
+
+/* "Not alarming" on the left, "Show" on the right. */
+.calm-veil--cover .calm-veil__safe {
+  order: -1;
+}
+
+/* Photo, video, link card or quote: the post is big, so the buttons sit in the middle of it. */
+.calm-veil--cover[data-place='center'] .calm-veil__actions {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ...unless it turned out small anyway (a tiny link card): then bottom-left like a text post. */
+@container (max-height: 150px) {
+  .calm-veil--cover[data-place='center'] .calm-veil__actions {
+    position: static;
+    transform: none;
+    margin-top: auto;
+    padding-top: 6px;
+    justify-content: space-between; /* "Not alarming" left, "Show" right, like a text post */
+  }
+
+  .calm-veil--cover[data-place='center'] .calm-veil__show {
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Calm Feed settings</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+      .shell {
+        display: flex;
+        height: 100vh;
+      }
+      nav.side {
+        flex: none;
+        width: 216px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 22px 12px;
+        border-right: 1px solid var(--line);
+      }
+      nav.side h1 {
+        font-size: 17px;
+        padding: 0 10px 16px;
+        white-space: nowrap;
+      }
+      nav.side a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      nav.side a:hover {
+        background: var(--accent-soft);
+      }
+      nav.side a[aria-current='page'] {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      nav.side .ic {
+        width: 20px;
+        text-align: center;
+        font-size: 13px;
+        opacity: 0.75;
+      }
+      nav.side .nav-divider {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 12px 10px;
+      }
+      nav.side .nav-head {
+        margin: 16px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      #saved {
+        margin-top: 6px;
+        min-height: 20px;
+        padding: 0 10px;
+        font-size: 13px;
+        color: var(--accent);
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      #saved.show {
+        opacity: 1;
+      }
+      main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 22px 24px;
+      }
+      .page {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        max-width: 1280px;
+        align-items: start;
+      }
+      .switch[hidden],
+      .pill[hidden] {
+        display: none !important;
+      }
+      .page[hidden] {
+        display: none;
+      }
+      .page > section {
+        grid-column: 1 / -1;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+      @media (max-width: 980px) {
+        .page {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        nav.side {
+          width: 60px;
+          padding: 22px 8px;
+        }
+        nav.side h1,
+        nav.side .nav-head,
+        nav.side .lbl {
+          display: none;
+        }
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      section > h2 {
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+      section > p {
+        margin: 0 0 12px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .field > span:first-child {
+        min-width: 140px;
+      }
+      .presets {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .custom-note {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: var(--accent);
+      }
+      .legend {
+        list-style: none;
+        margin: 12px 0 4px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .legend b {
+        color: var(--ink);
+        font-weight: 600;
+        margin-right: 4px;
+      }
+      table.subjects {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      .subjects td {
+        padding: 6px 0;
+        border-top: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      .subjects td:last-child {
+        text-align: right;
+      }
+      .subjects small {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .seg {
+        display: inline-flex;
+        padding: 2px;
+        gap: 2px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 6px;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--card);
+        color: var(--accent);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+      .seg button[data-level='off'][aria-pressed='true'] {
+        color: var(--muted);
+      }
+      .focus-hero {
+        --fb: #eaf1fb;
+        --fl: #cfdff3;
+        --fi: #1c3352;
+        --fm: #56708f;
+        --fa: #2f68ab;
+        background: linear-gradient(135deg, var(--fb), var(--card) 120%);
+        border-color: var(--fl);
+        color: var(--fi);
+        padding: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .focus-hero {
+          --fb: #151e2a;
+          --fl: #253549;
+          --fi: #dae6f5;
+          --fm: #8ca2bc;
+          --fa: #3b72b3;
+        }
+      }
+      .hero-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .hero-icon {
+        flex: none;
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        font-size: 36px;
+        background: var(--card);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      .focus-hero .hero-icon {
+        border: 1px solid var(--fl);
+      }
+      .hero-text {
+        flex: 1;
+      }
+      .hero-text h2 {
+        font-size: 19px;
+        margin-bottom: 2px;
+      }
+      .hero-text p {
+        margin: 0;
+        color: var(--fm);
+      }
+      .switch-big {
+        transform: scale(1.3);
+        margin-right: 6px;
+      }
+      .focus-hero .switch input:checked + span {
+        background: var(--fa);
+      }
+      .hero-points {
+        list-style: none;
+        margin: 16px 0 0;
+        padding: 14px 0 0;
+        border-top: 1px solid var(--fl);
+        display: grid;
+        gap: 7px;
+        font-size: 13px;
+        color: var(--fm);
+      }
+      .hero-points span {
+        display: inline-block;
+        width: 22px;
+      }
+      .about-hero {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .about-hero p {
+        margin: 2px 0 0;
+      }
+      .about-hero .hero-icon {
+        background: var(--accent-soft);
+        box-shadow: none;
+      }
+      .link-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .link-row a.btn {
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .check-row small {
+        color: var(--muted);
+        margin-left: auto;
+        font-size: 12px;
+      }
+      .check-row.all {
+        font-weight: 500;
+      }
+
+      #providers .check-row {
+        padding-left: 24px;
+      }
+      #provider-box[hidden] {
+        display: none;
+      }
+      .judge {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .judge-n {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .judge-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .judge-body b {
+        font-weight: 500;
+      }
+      .judge-body > small {
+        display: block;
+        color: var(--muted);
+        min-height: 34px; /* two lines, whatever its status says */
+      }
+      .judge-inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .judge-inline input {
+        min-width: 0;
+        width: 190px;
+      }
+      .judge-inline .btn,
+      .found-head .btn {
+        font-size: 12px;
+        padding: 4px 9px;
+      }
+      .found-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .found-host {
+        display: block;
+        margin-top: 4px;
+        padding: 6px 8px;
+        border: 1px solid var(--line, #e3e3e3);
+        border-radius: 8px;
+      }
+      .found-host small {
+        display: block;
+        color: var(--muted);
+      }
+      .signin-warn {
+        margin: 0 0 6px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        background: #fbf0dc;
+        color: #7a5312;
+        font-size: 13px;
+      }
+      .signin-warn a {
+        color: inherit;
+        font-weight: 600;
+      }
+      .warn-line {
+        color: #9a6a16 !important;
+      }
+      @media (prefers-color-scheme: dark) {
+        .signin-warn {
+          background: #33281a;
+          color: #f0c987;
+        }
+        .warn-line {
+          color: #e0b066 !important;
+        }
+      }
+      dialog#own-dialog,
+      dialog#test-dialog {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        color: var(--ink);
+        width: 520px;
+        padding: 22px;
+      }
+      dialog#own-dialog::backdrop,
+      dialog#test-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      dl.privacy {
+        margin: 6px 0 0;
+      }
+      dl.privacy > div {
+        padding: 7px 0;
+        border-top: 1px solid var(--line);
+      }
+      dl.privacy dt {
+        font-weight: 500;
+      }
+      dl.privacy dd {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      dl.privacy dd::before {
+        content: '●';
+        margin-right: 6px;
+        color: var(--line);
+      }
+      dl.privacy dd.ok::before {
+        color: var(--accent);
+      }
+      dl.privacy dd.warn::before {
+        color: #d9a53a;
+      }
+      .saved-note {
+        color: var(--accent);
+      }
+      .mode-line {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .mode-line:empty {
+        display: none;
+      }
+      .check-row b {
+        font-weight: 500;
+      }
+      .check-row > span:nth-child(2) {
+        flex: 1;
+      }
+      .check-row > span:nth-child(2) small {
+        display: block;
+        margin: 0;
+      }
+      .src-ic {
+        width: 22px;
+        text-align: center;
+      }
+      .sub-head {
+        margin: 14px 0 2px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .sub-head small {
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 6px;
+      }
+      dialog#consent-dialog {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        color: var(--ink);
+        max-width: 460px;
+        padding: 22px;
+      }
+      dialog#consent-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.35);
+      }
+      #consent-facts {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 14px;
+        margin: 12px 0;
+        font-size: 13px;
+      }
+      #consent-facts dt {
+        color: var(--muted);
+      }
+      #consent-facts dd {
+        margin: 0;
+      }
+      .consent-note {
+        font-size: 12px;
+      }
+      table.tiers-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .tiers-table th,
+      .tiers-table td {
+        text-align: left;
+        padding: 7px 8px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .tiers-table th {
+        font-weight: 600;
+      }
+      .tiers-table tr.current {
+        background: var(--accent-soft);
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+      }
+      details:first-of-type {
+        border-top: 0;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary .name {
+        flex: 1;
+        font-weight: 500;
+      }
+      summary .count {
+        font-size: 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+        resize: vertical;
+      }
+      .list-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 6px;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .toggle-row:first-of-type {
+        border-top: 0;
+      }
+      .toggle-row div {
+        flex: 1;
+      }
+      .toggle-row small {
+        display: block;
+        color: var(--muted);
+      }
+      #sub-status {
+        margin: 0 0 10px;
+      }
+      code {
+        font-size: 12px;
+        background: var(--accent-soft);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .field > span:first-child {
+        flex: 1;
+      }
+      .field small {
+        display: block;
+        color: var(--muted);
+      }
+      input[type='text'],
+      input[type='search'],
+      input[type='email'],
+      input[type='password'],
+      select {
+        font: inherit;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        min-width: 220px;
+      }
+      .ai-status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        margin-bottom: 8px;
+      }
+      .ai-status div {
+        flex: 1;
+      }
+      .ai-status small {
+        display: block;
+        color: var(--muted);
+      }
+      .radio {
+        display: block;
+        padding: 4px 0;
+      }
+      #test-out {
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+      }
+      #test-out li {
+        padding: 4px 0;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--bg);
+      }
+      .tabs input {
+        margin-left: auto;
+        min-width: 180px;
+      }
+      table.verdicts {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .verdicts td {
+        padding: 7px 6px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .verdicts td.t {
+        width: 100%;
+      }
+      .verdicts small {
+        display: block;
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .verdicts .btn {
+        white-space: nowrap;
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="side" aria-label="Settings pages">
+        <h1>🌿 Calm Feed</h1>
+        <a href="#general" data-nav="general"><span class="ic" aria-hidden="true">⌂</span><span class="lbl">Protection & sites</span></a>
+        <a href="#account" data-nav="account"><span class="ic" aria-hidden="true">◉</span><span class="lbl">Calm Feed account</span></a>
+        <p class="nav-head">Settings</p>
+        <a href="#ai" data-nav="ai"><span class="ic" aria-hidden="true">✦</span><span class="lbl">AI judge</span></a>
+        <a href="#hosts" data-nav="hosts"><span class="ic" aria-hidden="true">▣</span><span class="lbl">Local AI hosts</span></a>
+        <a href="#words" data-nav="words"><span class="ic" aria-hidden="true">Aa</span><span class="lbl">Filter settings</span></a>
+        <a href="#memory" data-nav="memory"><span class="ic" aria-hidden="true">☰</span><span class="lbl">Audit history</span></a>
+        <p class="nav-head">Social media</p>
+        <a href="#youtube" data-nav="youtube"><span class="ic" aria-hidden="true">▶</span><span class="lbl">YouTube feed</span></a>
+        <a href="#x" data-nav="x"><span class="ic" aria-hidden="true">𝕏</span><span class="lbl">X timeline</span></a>
+        <a href="#instagram" data-nav="instagram"><span class="ic" aria-hidden="true">◎</span><span class="lbl">Instagram feed</span></a>
+        <hr class="nav-divider" />
+        <a href="#about" data-nav="about"><span class="ic" aria-hidden="true">ⓘ</span><span class="lbl">About Calm Feed</span></a>
+        <span id="saved">Saved</span>
+      </nav>
+    <main>
+      <div class="page" id="page-general" data-page="general" hidden>
+      <div class="col">
+      <section id="protection">
+        <h2>Protection level</h2>
+        <p class="muted">Start from a preset, then change any subject on its own.</p>
+        <div class="tiers presets" role="group" aria-label="Protection preset">
+          <button data-tier="low">Low</button>
+          <button data-tier="medium">Medium</button>
+          <button data-tier="high">High</button>
+        </div>
+        <p id="custom-note" class="custom-note" hidden>Custom levels. Pick a preset to start over.</p>
+        <ul class="legend">
+          <li><b>Off</b> shown as usual</li>
+          <li><b>Low</b> a card with the title</li>
+          <li><b>Medium</b> the title for subscriptions and follows, only who posted for the rest</li>
+          <li><b>High</b> removed from the page</li>
+        </ul>
+        <table class="subjects"><tbody id="subjects"></tbody></table>
+      </section>
+      </div>
+      <div class="col">
+      <section>
+        <h2>Where it works</h2>
+        <label class="toggle-row">
+          <div>YouTube<small>Videos, Shorts, search, the sidebar, end screens and news shelves.</small></div>
+          <span class="switch"><input type="checkbox" data-site="youtube" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>X<small>Posts in every timeline, quoted posts and link previews, trends and news boxes.</small></div>
+          <span class="switch"><input type="checkbox" data-site="x" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Instagram <em class="pill">experimental</em><small>Feed posts and the photo grids on Explore and profiles, judged by caption and image description. Stories, the Reels player and comments aren't checked.</small></div>
+          <span class="switch"><input type="checkbox" data-site="instagram" /><span></span></span>
+        </label>
+      </section>
+      <section class="focus-hero">
+        <div class="hero-top">
+          <div class="hero-icon" aria-hidden="true">🎧</div>
+          <div class="hero-text">
+            <h2>Focus mode</h2>
+            <p>Only music on YouTube, for when you want to listen without getting pulled in.</p>
+          </div>
+          <label class="switch switch-big" title="Focus mode"><input type="checkbox" data-bool="focusMode" /><span></span></label>
+        </div>
+        <ul class="hero-points">
+          <li><span aria-hidden="true">🟦</span> Everything that isn't music gets a calm blue card: not a warning, just "not now".</li>
+          <li><span aria-hidden="true">🎵</span> Music is recognized by its look (playlists, mixes, "- Topic" channels) and by the AI. "It's music" on a card corrects it.</li>
+          <li><span aria-hidden="true">🚫</span> Shorts and community posts are hidden while it's on.</li>
+          <li><span aria-hidden="true">⚡</span> Also in the toolbar popup, for quick switching.</li>
+        </ul>
+      </section>
+      </div>
+      </div>
+      <div class="page" id="page-ai" data-page="ai" hidden>
+      <div class="col">
+      <section id="ai-section">
+        <h2>AI judge</h2>
+        <p class="muted">An AI audits titles and decides whether they're really alarming. Verdicts are kept on this device, so each title is audited once.</p>
+        <p class="sub-head">Asked in this order <small>each one only when the one before can't answer; then keywords decide</small></p>
+        <div class="judge" id="judge-local">
+          <span class="judge-n">1</span>
+          <span class="judge-body">
+            <b>Local AI model</b>
+            <small id="local-line">Checking…</small>
+            <span class="judge-inline">
+              <input type="text" id="local-url" spellcheck="false" placeholder="http://127.0.0.1:8790" aria-label="Local AI model address" />
+              <button class="btn" id="local-url-save">Save address</button>
+              <button class="btn" id="local-check">Check again</button>
+              <small id="local-url-status" class="saved-note"></small>
+            </span>
+          </span>
+          <label class="switch"><input type="checkbox" data-src="local" /><span></span></label>
+        </div>
+        <div class="judge" id="judge-relay">
+          <span class="judge-n">2</span>
+          <span class="judge-body">
+            <b>Calm Feed relay</b>
+            <small id="relay-line">Checking…</small>
+            <span class="judge-inline">
+              <input type="text" id="relay-url" spellcheck="false" placeholder="Automatic address" aria-label="Relay address" />
+              <button class="btn" id="relay-url-save">Save address</button>
+              <small id="relay-url-status" class="saved-note"></small>
+            </span>
+          </span>
+          <label class="switch"><input type="checkbox" data-src="relay" /><span></span></label>
+        </div>
+        <div class="judge" id="judge-own">
+          <span class="judge-n">3</span>
+          <span class="judge-body">
+            <b>Your own API key</b>
+            <small id="own-line">No key added yet.</small>
+            <span class="judge-inline">
+              <button class="btn" id="own-open">Add key</button>
+            </span>
+          </span>
+          <label class="switch"><input type="checkbox" data-src="own" /><span></span></label>
+        </div>
+        <div class="list-actions" style="justify-content: flex-start; gap: 8px">
+          <button class="btn" id="ai-test">Test with sample titles</button>
+          <small class="muted">Rage bait, violence and AI doom are set on the Protection page.</small>
+        </div>
+      </section>
+      </div>
+      <div class="col">
+      <section id="audit-privacy">
+        <h2>Audit &amp; privacy</h2>
+        <p class="muted">
+          Who may audit your titles through the relay, and what that means for your privacy, is set in the Calm Feed
+          dashboard, for every device on your account: your AI hosts, Calm Feed GPU Hosts, each AI provider with its terms,
+          and the privacy status.
+        </p>
+        <p class="muted">The local AI model and your own API key are set here: they work without an account.</p>
+        <div class="list-actions" style="justify-content: flex-start">
+          <button class="btn btn-primary" id="open-privacy">Open Audit &amp; privacy in the dashboard</button>
+        </div>
+      </section>
+      </div>
+      <dialog id="own-dialog">
+        <form method="dialog">
+          <h2>Your own API key</h2>
+          <p class="muted">Any OpenAI-compatible API (Groq, OpenRouter, DeepInfra, Alibaba, OpenAI…), called straight from this browser. Titles go only to that API, under its own privacy policy.</p>
+          <div class="field">
+            <span>API address<small>Ends before <code>/chat/completions</code>.</small></span>
+            <input type="text" id="own-url" spellcheck="false" placeholder="https://api.groq.com/openai/v1" />
+          </div>
+          <div class="field">
+            <span>API key</span>
+            <input type="password" id="own-key" spellcheck="false" autocomplete="off" />
+          </div>
+          <div class="field">
+            <span>Model<small>Like <code>qwen/qwen3-32b</code> on Groq.</small></span>
+            <input type="text" id="own-model" spellcheck="false" />
+          </div>
+          <p id="own-status" class="muted">&nbsp;</p>
+          <div class="list-actions" style="gap: 8px">
+            <button class="btn" id="own-clear" type="button">Remove key</button>
+            <button class="btn" value="cancel">Close</button>
+            <button class="btn btn-primary" id="own-save" type="button">Save and test</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="test-dialog">
+        <form method="dialog">
+          <h2>Test with sample titles</h2>
+          <ul id="test-out"></ul>
+          <div class="list-actions"><button class="btn" value="close">Close</button></div>
+        </form>
+      </dialog>
+      </div>
+      <div class="page" id="page-hosts" data-page="hosts" hidden>
+      <section>
+        <h2>Local AI hosts</h2>
+        <p class="muted">The AI hosts found on this computer. Finding one changes nothing: "Use as local AI model" puts its address in AI judge → Local AI model, and it joins the relay only when you press its button.</p>
+        <span class="found-head">Found on this computer <button class="btn" id="local-refresh">Check again</button></span>
+        <span id="local-found"></span>
+      </section>
+      </div>
+      <div class="page" id="page-account" data-page="account" hidden>
+      <div class="col">
+      <section id="cloud-section">
+        <h2>Calm Feed account</h2>
+        <p class="muted">
+          Needed for the Calm Feed relay. Usage, devices and limits are in the
+          <a id="dashboard-link" href="https://calm-feed-dashboard.web.app" target="_blank" rel="noopener">dashboard</a>, where you can also create an account.
+        </p>
+        <div class="ai-status">
+          <div><strong id="cloud-state">Not signed in</strong><small id="cloud-detail">&nbsp;</small></div>
+        </div>
+        <div class="field">
+          <span>Email</span>
+          <input type="email" id="cloud-email" spellcheck="false" />
+        </div>
+        <div class="field">
+          <span>Password<small>Used once to sign in, never stored.</small></span>
+          <input type="password" id="cloud-password" />
+        </div>
+        <div class="list-actions" style="gap: 8px">
+          <button class="btn" id="cloud-signout">Sign out</button>
+          <button class="btn btn-primary" id="cloud-signin">Sign in</button>
+        </div>
+      </section>
+      </div>
+      <div class="col">
+      <section>
+        <h2>This device</h2>
+        <div class="field">
+          <span>Device name<small>How it's listed in the dashboard.</small></span>
+          <input type="text" id="cloud-device" spellcheck="false" />
+        </div>
+      </section>
+      </div>
+      </div>
+      <div class="page" id="page-memory" data-page="memory" hidden>
+      <section>
+        <h2>Audit history</h2>
+        <p class="muted">Every verdict is kept on this device, and only here. Fix a wrong one and it sticks: the AI never overrides your corrections.</p>
+        <div class="tabs">
+          <button class="btn" data-vfilter="alarming" aria-pressed="true">Flagged</button>
+          <button class="btn" data-vfilter="calm">Let through</button>
+          <button class="btn" data-vfilter="user">Your corrections</button>
+          <button class="btn" data-vfilter="ragebait">Rage bait</button>
+          <button class="btn" data-vfilter="music">Music</button>
+          <input type="search" id="vsearch" placeholder="Search titles or channels" />
+        </div>
+        <p id="vstats" class="muted"></p>
+        <table class="verdicts"><tbody id="vrows"></tbody></table>
+        <div class="list-actions" style="gap: 8px">
+          <button class="btn" id="vmore" hidden>Show more</button>
+          <button class="btn" id="vclear">Forget AI verdicts (keeps your corrections)</button>
+        </div>
+      </section>
+      </div>
+      <div class="page" id="page-words" data-page="words" hidden>
+      <div class="col">
+      <section>
+        <h2>How filtering works</h2>
+        <label class="field">
+          <span>Use the AI<small>Off: keywords and your lists decide alone, and nothing leaves this device.</small></span>
+          <span class="switch"><input type="checkbox" data-ai="enabled" /><span></span></span>
+        </label>
+        <label class="field">
+          <span>AI decides alone<small>Keyword lists stop filtering: a keyword hit only waits for the AI to look. Your channel and account lists still apply. If the AI can't answer, the item shows.</small></span>
+          <span class="switch"><input type="checkbox" data-ai="only" /><span></span></span>
+        </label>
+        <div class="field">
+          <span>Titles to check</span>
+          <span>
+            <label class="radio"><input type="radio" name="scope" value="all" /> Every title (also catches what keywords miss)</label>
+            <label class="radio"><input type="radio" name="scope" value="flagged" /> Only titles the keywords caught (fewer checks)</label>
+          </span>
+        </div>
+      </section>
+      <section>
+        <h2>Topic lists</h2>
+        <p class="muted">
+          One word or phrase per line. Accents and capitals don't matter, and only whole words match. End a word with
+          <code>*</code> to match everything that starts with it, e.g. <code>inflac*</code>.
+        </p>
+        <div id="categories"></div>
+      </section>
+      </div>
+      <div class="col">
+      <section>
+        <h2>Your own words</h2>
+        <p class="muted">Anything else you'd rather not see. Same rules as Topics.</p>
+        <textarea id="customTerms" placeholder="e.g. layoffs&#10;crypto crash"></textarea>
+      </section>
+      <section>
+        <h2>Never-filter phrases</h2>
+        <p class="muted">Phrases that are never a reason to filter, such as <code>god of war</code> or <code>star wars</code>.</p>
+        <textarea id="allowPhrases"></textarea>
+        <div class="list-actions"><button class="btn" data-reset="allowPhrases">Restore default list</button></div>
+      </section>
+      </div>
+      </div>
+      <div class="page" id="page-youtube" data-page="youtube" hidden>
+      <div class="col">
+      <section>
+        <h2>YouTube feed</h2>
+        <label class="toggle-row">
+          <div>Never filter music<small>Music videos, lyric videos and "- Topic"/VEVO channels pass, even if a song is called "War".</small></div>
+          <span class="switch"><input type="checkbox" data-bool="musicSafe" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Never filter playlists and mixes<small>They're almost always music. Blocked channels are still filtered.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="playlistsSafe" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Hide news shelves<small>Removes "Breaking news", "Top news" and "Notícias" rows from the home page.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="hideNewsShelves" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Screen filtered videos you open directly<small>Pauses the video and asks first when a link takes you to a filtered video.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="filterWatchPage" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Block Shorts<small>Removes Shorts everywhere: shelves, search results, the Shorts tab and button. A Shorts link opens a "Shorts are off" screen instead.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="hideShorts" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Hide community posts<small>The "Posts" from channels on the home page, in your feeds and on channel pages, which YouTube gives no way to turn off.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="hideCommunityPosts" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Sync subscriptions automatically<small>Refreshes the list about twice a day while YouTube is open.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="autoSyncSubs" /><span></span></span>
+        </label>
+      </section>
+      <section>
+        <h2>Channels to never filter</h2>
+        <p class="muted">Channels you trust completely, even when they mention a filtered topic.</p>
+        <textarea id="trustedChannels" placeholder="@yourfavouritechannel"></textarea>
+      </section>
+      </div>
+      <div class="col">
+      <section>
+        <h2>Channels to always filter</h2>
+        <p class="muted">News and political channels, filtered whatever the video is about. Use the channel name as shown on YouTube or its <code>@handle</code>.</p>
+        <textarea id="blockedChannels"></textarea>
+        <div class="list-actions"><button class="btn" data-reset="blockedChannels">Restore default list</button></div>
+      </section>
+      <section>
+        <h2>Your subscriptions</h2>
+        <p class="muted">
+          Calm Feed reads your subscriptions page on YouTube, while you're signed in, so it can treat those channels more
+          gently. The list stays on this computer.
+        </p>
+        <p id="sub-status"></p>
+        <button class="btn" id="sync">Sync now</button>
+        <p class="muted" style="margin-top: 16px">Also treat these channels as subscribed:</p>
+        <textarea id="manualSubs" style="min-height: 80px"></textarea>
+      </section>
+      </div>
+      </div>
+      <div class="page" id="page-x" data-page="x" hidden>
+      <div class="col">
+      <section>
+        <h2>X timeline</h2>
+        <p class="muted">
+          On X, "subscribed" means accounts you follow. Calm Feed learns them from the Follow buttons it sees: open your
+          Following list on X once and scroll to the end to teach it all of them.
+        </p>
+        <label class="toggle-row">
+          <div>Hide trends and news boxes<small>"What's happening", trends, and news stories in the sidebar and on Explore.</small></div>
+          <span class="switch"><input type="checkbox" data-xbool="hideTrends" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Hold posts until they're checked<small>With the AI on, every post waits behind a quiet "Checking…" until it's judged, about a second, instant for posts seen before. When the AI isn't running, nothing is held.</small></div>
+          <span class="switch"><input type="checkbox" data-xbool="holdUntilChecked" /><span></span></span>
+        </label>
+        <p class="muted" id="xFollowsStatus" style="margin: 14px 0 0"></p>
+        <div class="list-actions"><button class="btn" id="xFollowsForget">Forget learned follows</button></div>
+            </section>
+      </div>
+      <div class="col">
+      <section id="x-lists">
+        <h2>X accounts</h2>
+        <p class="muted" style="margin: 0">Accounts to always filter. The YouTube channel list applies on X too.</p>
+        <textarea id="xBlocked" spellcheck="false"></textarea>
+        <div class="list-actions"><button class="btn" id="xBlockedReset">Restore default list</button></div>
+        <p class="muted" style="margin: 14px 0 0">Accounts to never filter:</p>
+        <textarea id="xTrusted" spellcheck="false" style="min-height: 80px" placeholder="@someone"></textarea>
+        <p class="muted" style="margin: 14px 0 0">Also treat these accounts as followed:</p>
+        <textarea id="xManualFollows" spellcheck="false" style="min-height: 80px"></textarea>
+      </section>
+      </div>
+      </div>
+      <div class="page" id="page-instagram" data-page="instagram" hidden>
+      <div class="col">
+      <section>
+        <h2>Instagram posts</h2>
+        <p class="muted">
+          Calm Feed reads a post's caption and the description Instagram writes for its photos. It can't see inside a video:
+          one with no caption passes unchecked. On Medium, posts from accounts you follow show their caption on the card; others only say who posted.
+        </p>
+        <label class="toggle-row">
+          <div>Hold posts until they're checked<small>Same as on X: covered until the AI has judged it. When the AI isn't running, nothing is held.</small></div>
+          <span class="switch"><input type="checkbox" id="igHold" /><span></span></span>
+        </label>
+        <p class="muted" id="igFollowsStatus" style="margin: 14px 0 0"></p>
+        <div class="list-actions"><button class="btn" id="igFollowsForget">Forget learned follows</button></div>
+            </section>
+      </div>
+      <div class="col">
+      <section id="ig-lists">
+        <h2>Instagram accounts</h2>
+        <p class="muted" style="margin: 0">Accounts to always filter. The YouTube and X lists apply here too.</p>
+        <textarea id="igBlocked" spellcheck="false"></textarea>
+        <div class="list-actions"><button class="btn" id="igBlockedReset">Restore default list</button></div>
+        <p class="muted" style="margin: 14px 0 0">Accounts to never filter:</p>
+        <textarea id="igTrusted" spellcheck="false" style="min-height: 80px" placeholder="@someone"></textarea>
+        <p class="muted" style="margin: 14px 0 0">Also treat these accounts as followed:</p>
+        <textarea id="igManualFollows" spellcheck="false" style="min-height: 80px"></textarea>
+      </section>
+      </div>
+      </div>
+      <div class="page" id="page-about" data-page="about" hidden>
+      <div class="col">
+      <section class="about-hero">
+        <div class="hero-icon" aria-hidden="true">🌿</div>
+        <div>
+          <h2>Calm Feed <span class="pill" id="about-version"></span></h2>
+          <p class="muted">Filters anxiety-inducing posts and videos on YouTube, X and Instagram, so your feed stays calm.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Your privacy</h2>
+        <p class="muted">Your lists, settings and every verdict stay on this device. Titles are audited only by what you allow on the AI judge page,
+          and are never stored online. Your Calm Feed account only keeps counts, devices and your settings summary.</p>
+        <div class="link-row">
+          <a class="btn" id="link-privacy" target="_blank" rel="noopener">Privacy policy</a>
+          <a class="btn" id="link-terms" target="_blank" rel="noopener">Terms of service</a>
+          <a class="btn" id="link-dashboard" target="_blank" rel="noopener">Open the dashboard</a>
+        </div>
+      </section>
+      </div>
+      <div class="col">
+      <section>
+        <h2>Troubleshooting tools</h2>
+        <label class="toggle-row">
+          <div>Debug outlines<small>Outlines every card with what Calm Feed read from it (green passed, orange checking, red filtered). Handy when something slips through.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="debug" /><span></span></span>
+        </label>
+        <label class="toggle-row">
+          <div>Relay debug<small>Shows the address of the relay this browser uses, and a button to check that it answers.</small></div>
+          <span class="switch"><input type="checkbox" data-bool="relayDebug" /><span></span></span>
+        </label>
+        <div id="relay-debug" hidden>
+          <p class="sub-head">Relay address <small id="relay-debug-url">Checking…</small></p>
+          <span class="judge-inline">
+            <button class="btn" id="relay-ping">Ping the relay</button>
+            <small id="relay-ping-result" class="saved-note"></small>
+          </span>
+        </div>
+      </section>
+      </div>
+      </div>
+    </main>
+    </div>
+
+    <script src="../core/defaults.js"></script>
+    <script src="../core/prompt.js"></script>
+    <script src="../core/own_api.js"></script>
+    <script src="../core/seal.js"></script>
+    <script src="../core/cloud.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

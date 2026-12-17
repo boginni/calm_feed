@@ -1,0 +1,38 @@
+/* Calm Feed: X-only styles. Card styles live in core/veil.css and core/cover.css.
+   X re-renders with React and rewrites `class` freely, so every mark here is a data- attribute. */
+
+/* High, outside a timeline (no cell to remove): collapse the post. */
+article[data-calm-x='collapsed'] > * {
+  display: none !important;
+}
+
+/* "Hold until checked": in the moment before Calm Feed first sees a post, it stays invisible
+   (its space is kept), so nothing flashes before the "checking" card appears. */
+html[data-calm-x-hold] article:not(article article):not([data-calm-sig]) > * {
+  visibility: hidden !important;
+}
+
+/* High: the whole timeline cell goes away. X re-measures the cell and closes the gap. */
+[data-calm-x-cell='hidden'] > * {
+  display: none !important;
+}
+
+/* Trends, "What's happening" and news boxes. */
+[data-calm-x-box='hidden'] {
+  display: none !important;
+}
+
+/* ---------- the Calm Feed card ----------
+   Covers a post being checked or filtered at the post's exact size, so nothing on the page moves.
+   The card itself is shared with Instagram: core/cover.css. */
+
+article[data-calm-x='veiled'],
+article[data-calm-x='held'] {
+  position: relative;
+}
+
+article[data-calm-x='veiled'] > :not(.calm-veil),
+article[data-calm-x='held'] > :not(.calm-veil) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

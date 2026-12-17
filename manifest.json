@@ -1,0 +1,96 @@
+{
+  "manifest_version": 3,
+  "name": "Calm Feed",
+  "version": "0.9.2",
+  "description": "Quiets news, politics, economy and doom content on YouTube, X and Instagram, with protection tiers, a focus mode for music, and an AI on your own GPU that judges titles and posts, also for your phone.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.instagram.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://identitytoolkit.googleapis.com/*",
+    "https://securetoken.googleapis.com/*",
+    "https://firestore.googleapis.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Calm Feed",
+    "default_popup": "ui/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "ui/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "core/defaults.js",
+        "core/matcher.js",
+        "core/runtime.js",
+        "sites/youtube.js"
+      ],
+      "css": [
+        "core/veil.css",
+        "sites/youtube.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "core/defaults.js",
+        "core/matcher.js",
+        "core/runtime.js",
+        "sites/x.js"
+      ],
+      "css": [
+        "core/veil.css",
+        "core/cover.css",
+        "sites/x.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "core/defaults.js",
+        "core/matcher.js",
+        "core/runtime.js",
+        "sites/instagram.js"
+      ],
+      "css": [
+        "core/veil.css",
+        "core/cover.css",
+        "sites/instagram.css"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

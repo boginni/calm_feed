@@ -1,0 +1,178 @@
+/* Calm Feed: YouTube-only styles. Card styles and theme colors live in core/veil.css. */
+
+.calm-hidden-shelf {
+  display: none !important;
+}
+
+/* The card keeps its size; the real content is hidden behind the veil.
+   End-screen cards in the player are absolutely positioned already. */
+.calm-veiled:not(.ytp-videowall-still):not(.ytp-modern-videowall-still) {
+  position: relative !important;
+  min-height: 94px;
+}
+
+.calm-veiled > :not(.calm-veil) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* End-screen cards are small: just the placeholder and the button. */
+.ytp-videowall-still .calm-veil__meta,
+.ytp-modern-videowall-still .calm-veil__meta {
+  position: absolute;
+  inset: auto 8px 8px 8px;
+}
+
+.ytp-videowall-still .calm-veil__thumb,
+.ytp-modern-videowall-still .calm-veil__thumb {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* The placeholder fills the whole tile, so the buttons center on all of it. */
+.ytp-videowall-still .calm-veil__actions,
+.ytp-modern-videowall-still .calm-veil__actions {
+  left: 50%;
+  top: 40%;
+}
+
+/* ---------- watch-page screen ---------- */
+
+.calm-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: var(--calm-screen-veil);
+  backdrop-filter: blur(22px);
+  font-family: Roboto, Arial, sans-serif;
+}
+
+.calm-screen__box {
+  max-width: 460px;
+  margin: 24px;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--calm-screen-box);
+  border: 1px solid var(--calm-border);
+  color: var(--calm-ink);
+  text-align: center;
+  box-shadow: var(--calm-shadow);
+}
+
+.calm-screen__icon {
+  font-size: 40px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+.calm-screen__icon--pending::before {
+  width: 22px;
+  height: 22px;
+}
+
+.calm-screen__heading {
+  margin: 8px 0 12px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.calm-screen__title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.calm-screen__meta {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--calm-muted);
+}
+
+.calm-screen__actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.calm-screen__actions button {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 20px;
+  padding: 9px 18px;
+  border: 0;
+}
+
+.calm-screen__primary {
+  background: var(--calm-btn);
+  color: var(--calm-btn-ink);
+}
+
+.calm-screen__secondary {
+  background: var(--calm-btn-quiet);
+  color: var(--calm-ink);
+}
+
+.calm-screen__links {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.calm-screen__actions .calm-screen__link {
+  background: none;
+  color: var(--calm-muted);
+  text-decoration: underline;
+  padding: 6px 10px;
+}
+
+/* ---------- optional: hide Shorts everywhere ---------- */
+
+html.calm-hide-shorts ytd-reel-shelf-renderer,
+html.calm-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+html.calm-hide-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.calm-hide-shorts grid-shelf-view-model,
+html.calm-hide-shorts ytm-shorts-lockup-view-model,
+html.calm-hide-shorts ytm-shorts-lockup-view-model-v2,
+html.calm-hide-shorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.calm-hide-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html.calm-hide-shorts yt-chip-cloud-chip-renderer:has([title="Shorts"]),
+html.calm-hide-shorts yt-tab-shape[tab-title="Shorts"],
+html.calm-hide-shorts ytd-video-renderer:has(a[href^="/shorts/"]),
+html.calm-hide-shorts ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html.calm-hide-shorts ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+html.calm-hide-shorts yt-lockup-view-model:has(a[href^="/shorts/"]),
+html.calm-hide-shorts ytm-reel-shelf-renderer,
+html.calm-hide-shorts ytm-rich-section-renderer:has(ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model),
+html.calm-hide-shorts :is(ytm-video-with-context-renderer, ytm-rich-item-renderer, ytm-rich-section-renderer, ytm-rich-shelf-renderer, ytm-compact-video-renderer, ytm-media-item):has(a[href*="/shorts/"]),
+html.calm-hide-shorts ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
+  display: none !important;
+}
+
+/* ---------- optional: hide community posts ("Posts", which YouTube won't let you hide) ---------- */
+
+html.calm-hide-community ytd-backstage-post-thread-renderer,
+html.calm-hide-community ytd-post-renderer,
+html.calm-hide-community ytd-rich-item-renderer:has(ytd-backstage-post-thread-renderer, ytd-post-renderer),
+html.calm-hide-community ytd-rich-section-renderer:has(ytd-backstage-post-thread-renderer, ytd-post-renderer),
+html.calm-hide-community ytd-rich-shelf-renderer:has(ytd-backstage-post-thread-renderer, ytd-post-renderer),
+html.calm-hide-community yt-tab-shape[tab-title="Posts"],
+html.calm-hide-community yt-tab-shape[tab-title="Community"],
+html.calm-hide-community yt-tab-shape[tab-title="Postagens"],
+html.calm-hide-community yt-tab-shape[tab-title="Comunidade"],
+/* Whatever the post itself is called, it links to /post/...; hide the feed slot holding it. */
+html.calm-hide-community :is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytm-rich-item-renderer, ytm-rich-section-renderer, ytm-rich-shelf-renderer):has(a[href*="/post/"]),
+html.calm-hide-community ytm-backstage-post-thread-renderer,
+html.calm-hide-community ytm-backstage-post-renderer,
+html.calm-hide-community ytm-post-renderer,
+html.calm-hide-community ytm-rich-item-renderer:has(ytm-backstage-post-thread-renderer, ytm-post-renderer),
+html.calm-hide-community ytm-rich-section-renderer:has(ytm-backstage-post-thread-renderer, ytm-post-renderer) {
+  display: none !important;
+}

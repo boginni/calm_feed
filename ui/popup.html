@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Calm Feed</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body {
+        width: 310px;
+        padding: 16px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      header h1 {
+        font-size: 16px;
+      }
+      #summary {
+        margin: 10px 2px 12px;
+        min-height: 36px;
+        font-size: 13px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 34px;
+      }
+      .row .btn {
+        flex: 1;
+      }
+      .card {
+        margin-top: 12px;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 0;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .line small {
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .line small:not(.here) {
+        display: block;
+        font-size: 12px;
+      }
+      #status {
+        margin: 10px 2px 0;
+        min-height: 32px;
+        font-size: 12px;
+      }
+      .ai .ic {
+        width: 9px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .ai {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        margin: 12px 0 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .ai:hover {
+        border-color: var(--accent);
+      }
+      .ai .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--line);
+        flex: none;
+      }
+      .ai .dot.on {
+        background: var(--accent);
+      }
+      .ai .dot.busy {
+        background: #d9a53a;
+      }
+      .ai .dot.err {
+        background: #c9553f;
+      }
+      .ai-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .ai small {
+        display: block;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .chev {
+        color: var(--muted);
+        font-size: 18px;
+      }
+      .open {
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🌿 Calm Feed</h1>
+      <label class="switch" title="Turn filtering on or off">
+        <input type="checkbox" id="enabled" />
+        <span></span>
+      </label>
+    </header>
+
+    <div class="tiers" role="group" aria-label="Protection level">
+      <button data-tier="low">Low</button>
+      <button data-tier="medium">Medium</button>
+      <button data-tier="high">High</button>
+    </div>
+    <p id="summary" class="muted"></p>
+
+    <div class="card">
+      <label class="line" title="YouTube shows only music; everything else gets a blue card">
+        <span>🎧 Focus mode <small>Only music on YouTube</small></span>
+        <span class="switch"><input type="checkbox" id="focus" /><span></span></span>
+      </label>
+    </div>
+
+    <p id="status" class="muted"></p>
+
+    <button class="ai" id="sites" title="Choose where Calm Feed filters">
+      <span class="ic" aria-hidden="true">🌐</span>
+      <span class="ai-text"><span>Select sites</span><small id="sites-detail">YouTube, X, Instagram</small></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+
+    <button class="ai" id="ai" title="AI judge settings">
+      <span class="dot" id="ai-dot"></span>
+      <span class="ai-text"><span id="ai-title">AI judge</span><small id="ai-detail">Checking…</small></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+
+    <button class="btn btn-primary open" id="options">Open settings</button>
+
+    <script src="../core/defaults.js"></script>
+    <script src="../core/prompt.js"></script>
+    <script src="../core/own_api.js"></script>
+    <script src="../core/cloud.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
